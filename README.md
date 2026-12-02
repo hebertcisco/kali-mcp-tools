@@ -71,9 +71,9 @@ Use only approved targets. The sqlmap adapter fixes its risk and level settings,
 The `kali-mcp-core` dependency must be available from crates.io for a standalone checkout. In this three-repository development checkout, before that dependency is published, use the local core source as a temporary Cargo patch:
 
 ```sh
-cargo test --config 'patch.crates-io.kali-mcp-core.path="../kali-mcp-core"'
-cargo clippy --config 'patch.crates-io.kali-mcp-core.path="../kali-mcp-core"' --all-targets --all-features -- -D warnings
-cargo package --list --allow-dirty --config 'patch.crates-io.kali-mcp-core.path="../kali-mcp-core"'
+cargo test --config 'patch.crates-io.kali-mcp-core.path="~/workspace/kali-mcp-core"'
+cargo clippy --config 'patch.crates-io.kali-mcp-core.path="~/workspace/kali-mcp-core"' --all-targets --all-features -- -D warnings
+cargo package --list --allow-dirty --config 'patch.crates-io.kali-mcp-core.path="~/workspace/kali-mcp-core"'
 ```
 
 Run `cargo fmt --check` and `cargo doc --open` as well. See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution and release guidance.
