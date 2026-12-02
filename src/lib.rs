@@ -1,0 +1,13 @@
+mod nmap;
+mod nuclei;
+mod sqlmap;
+
+use kali_mcp_core::ToolRegistry;
+use std::sync::Arc;
+
+/// Add the built-in adapters to a registry. External crates can register tools the same way.
+pub fn register_all(registry: &ToolRegistry) {
+    registry.register(Arc::new(nmap::NmapTool));
+    registry.register(Arc::new(sqlmap::SqlmapTool));
+    registry.register(Arc::new(nuclei::NucleiTool));
+}

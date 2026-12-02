@@ -1,0 +1,12 @@
+[package]
+name = "kali-mcp-tools"
+version = "0.1.0"
+edition = "2021"
+description = "Built-in Kali tool adapters for kali-mcp"
+license = "MIT"
+
+[dependencies]
+async-trait = "0.1"
+kali-mcp-core = { path = "../kali-mcp-core", version = "0.1.0" }
+serde_json = "1"
+
