@@ -47,6 +47,13 @@ for schema in registry.schemas() {
 
 For an in-process adapter, implement `Tool`. For a wrapper around a command-line program, implement `ExternalCommandTool` and return a `CommandSpec` from `build_command`:
 
+```toml
+[dependencies]
+kali-mcp-core = "0.1"
+async-trait = "0.1"
+serde_json = "1"
+```
+
 ```rust,no_run
 use std::sync::Arc;
 use async_trait::async_trait;
@@ -84,7 +91,7 @@ let registry = ToolRegistry::new();
 registry.register(Arc::new(ExampleAdapter));
 ```
 
-This example uses `async-trait` and `serde_json`; add them to the host application's dependencies. Replace the example executable and arguments with the adapter's fixed command contract. Validate every user-controlled value, pass it as a separate argument, and never interpolate it into a shell command string. Give each adapter a stable, unique name: registering the same name replaces the previous entry.
+Replace the example executable and arguments with the adapter's fixed command contract. Validate every user-controlled value, pass it as a separate argument, and never interpolate it into a shell command string. Give each adapter a stable, unique name: registering the same name replaces the previous entry.
 
 For a command wrapper, test the input schema, accepted and rejected arguments, and exact generated `program` and `args`. For an in-process adapter, test its behavior and error cases. Keep transport concerns in the host; adapters implement the core tool contract.
 
