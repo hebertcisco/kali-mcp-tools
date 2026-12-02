@@ -1,5 +1,26 @@
 # kali-mcp-tools
 
-Built-in Nmap, sqlmap, and Nuclei adapters for kali-mcp. Each adapter declares a JSON input schema and constructs argv directly, without a shell. Inputs are intentionally narrow and scans must target systems you are authorized to assess.
+Built-in adapters for Nmap, sqlmap, and Nuclei. Each tool exposes a narrow JSON input schema and builds command arguments without invoking a shell.
 
-Register built-ins with `register_all(&registry)`. Add a new adapter module and register its `Arc<dyn Tool>` there. Build and test with `cargo test`. This checkout refers to `kali-mcp-core` through a local path; replace it with the core repository URL/version for standalone clones.
+## Use
+
+```toml
+[dependencies]
+kali-mcp-core = "0.1"
+kali-mcp-tools = "0.1"
+```
+
+```rust,no_run
+use kali_mcp_core::ToolRegistry;
+let registry = ToolRegistry::new();
+kali_mcp_tools::register_all(&registry);
+assert_eq!(registry.schemas().len(), 3);
+```
+
+To add an adapter, create a module implementing `kali_mcp_core::ExternalCommandTool`, validate and normalize its inputs, return a `CommandSpec` with a fixed executable and explicit argv, then register its `Arc` in `register_all`. Add tests for its schema and generated command. Never interpolate arguments into a shell string. Only scan systems you are authorized to assess.
+
+Run `cargo test` and `cargo doc --open` for development.
+
+## License
+
+MIT; see [LICENSE](LICENSE).
