@@ -4,9 +4,13 @@ version = "0.1.0"
 edition = "2021"
 description = "Built-in Kali tool adapters for kali-mcp"
 license = "MIT"
+repository = "https://github.com/hebertcisco/kali-mcp-tools"
+readme = "README.md"
+keywords = ["mcp", "nmap", "nuclei", "sqlmap"]
+categories = ["development-tools"]
 
 [dependencies]
 async-trait = "0.1"
-kali-mcp-core = { path = "../kali-mcp-core", version = "0.1.0" }
+kali-mcp-core = "0.1.0"
 serde_json = "1"
 
