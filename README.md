@@ -1,10 +1,14 @@
 # kali-mcp-tools
 
-`kali-mcp-tools` provides built-in adapters that let a Rust application expose Nmap, sqlmap, and Nuclei through the `kali-mcp-core` tool interface. This crate contains the adapters; the `kali-mcp` application provides the MCP stdio server and CLI.
+`kali-mcp-tools` is an optional collection of example adapters for the tool-agnostic `kali-mcp-core` interfaces. It includes Nmap, sqlmap, and Nuclei adapters, but neither the core registry nor your host application is limited to these tools.
 
-Each adapter defines a small JSON input schema and constructs an executable plus argument vector. Commands run directly without a shell. The adapters do not install or bundle Nmap, sqlmap, or Nuclei.
+Adapters may represent command-line programs, in-process functionality, or integrations with other services. Implement `kali_mcp_core::Tool` for any adapter; implement `ExternalCommandTool` when it should build and run a direct executable plus argument vector. Add any implementation to `ToolRegistry` with `registry.register(Arc::new(MyAdapter))`.
 
-## Built-in tools
+This crate supplies the built-ins through `register_all`. The `kali-mcp` executable calls that function at startup. Custom adapters can be registered by applications that use the core API; the current `kali-mcp` executable does not load plugins or discover adapters dynamically.
+
+## Included adapters
+
+These are the adapters shipped by this crate, not a limit on adapters a registry can contain.
 
 | Tool name | Required input | Optional input | Behavior |
 | --- | --- | --- | --- |
@@ -12,11 +16,11 @@ Each adapter defines a small JSON input schema and constructs an executable plus
 | `sqlmap_check` | `url` (HTTP or HTTPS URL) | — | Runs in batch/smart mode with `risk` and `level` fixed to `1`. |
 | `nuclei_scan` | `target` (host or HTTP(S) URL) | `rate_limit` (integer from `1` to `20`, default `5`) | Uses Nuclei's default templates and disables color output. |
 
-The input schemas declare `additionalProperties: false`; the `kali-mcp` server enforces that contract and rejects unknown JSON properties. Adapters also check basic input shape and unsafe command syntax before building a command. These checks do not grant authorization: run scans only against systems you own or have explicit permission to assess.
+Each adapter publishes a JSON input schema. The `kali-mcp` server enforces the schema, including rejecting unknown properties. Adapters also validate basic input shape and command syntax before building a command. These checks do not grant authorization: only run security tools against systems you own or have explicit permission to assess.
 
-## Use from Rust
+## Register built-ins
 
-Add the crates to your application:
+Add the crates to your Rust application:
 
 ```toml
 [dependencies]
@@ -24,7 +28,7 @@ kali-mcp-core = "0.1"
 kali-mcp-tools = "0.1"
 ```
 
-Register the built-in tools and inspect their names and schemas:
+Register the included examples and inspect their schemas:
 
 ```rust,no_run
 use kali_mcp_core::ToolRegistry;
@@ -32,48 +36,66 @@ use kali_mcp_core::ToolRegistry;
 let registry = ToolRegistry::new();
 kali_mcp_tools::register_all(&registry);
 
-for tool in registry.schemas() {
-    println!("{}: {}", tool.name, tool.description);
+for schema in registry.schemas() {
+    println!("{}: {}", schema.name, schema.description);
 }
 ```
 
-This crate does not execute scans by registering tools alone. A host application resolves a registered tool and executes it with a `ToolContext`, which supplies execution settings, a command runner, and an execution-history repository. See [`kali-mcp-core`](https://github.com/hebertcisco/kali-mcp-core) for those contracts and [`kali-mcp`](https://github.com/hebertcisco/kali-mcp) for a complete MCP server.
+`register_all` is a convenience for this crate's built-ins. You can instead register only your own adapters, or add custom adapters to the same registry. A host resolves tools by name and executes them with `ToolContext`, which provides settings, command execution, and history storage. See [`kali-mcp-core`](https://github.com/hebertcisco/kali-mcp-core) for the generic contracts and [`kali-mcp`](https://github.com/hebertcisco/kali-mcp) for the stdio MCP host.
 
-## Tool input examples
+## Create and register an adapter
 
-These are JSON argument objects for MCP `tools/call` requests:
+For an in-process adapter, implement `Tool`. For a wrapper around a command-line program, implement `ExternalCommandTool` and return a `CommandSpec` from `build_command`:
 
-```json
-{"target":"scan.example.org","ports":"22,80,443","scan_type":"connect"}
+```rust,no_run
+use std::sync::Arc;
+use async_trait::async_trait;
+use kali_mcp_core::{
+    CommandSpec, ExternalCommandTool, Tool, ToolContext, ToolError, ToolOutput, ToolRegistry,
+};
+use serde_json::{json, Value};
+
+struct ExampleAdapter;
+
+#[async_trait]
+impl Tool for ExampleAdapter {
+    fn name(&self) -> &'static str { "example_adapter" }
+    fn description(&self) -> &'static str { "Example adapter; replace with a real capability." }
+    fn input_schema(&self) -> Value {
+        json!({"type":"object","properties":{},"additionalProperties":false})
+    }
+    async fn execute(&self, args: Value, context: &ToolContext) -> Result<ToolOutput, ToolError> {
+        self.run_external(args, context).await
+    }
+}
+
+#[async_trait]
+impl ExternalCommandTool for ExampleAdapter {
+    fn build_command(&self, _args: &Value) -> Result<CommandSpec, ToolError> {
+        Ok(CommandSpec {
+            program: "example-program".into(),
+            args: vec!["--version".into()],
+            env: vec![],
+        })
+    }
+}
+
+let registry = ToolRegistry::new();
+registry.register(Arc::new(ExampleAdapter));
 ```
 
-```json
-{"url":"https://app.example.org/item?id=7"}
-```
+This example uses `async-trait` and `serde_json`; add them to the host application's dependencies. Replace the example executable and arguments with the adapter's fixed command contract. Validate every user-controlled value, pass it as a separate argument, and never interpolate it into a shell command string. Give each adapter a stable, unique name: registering the same name replaces the previous entry.
 
-```json
-{"target":"https://app.example.org","rate_limit":8}
-```
-
-Use only approved targets. The sqlmap adapter fixes its risk and level settings, while the Nuclei adapter caps its rate limit at 20 requests per second.
-
-## Add an adapter
-
-1. Implement `kali_mcp_core::ExternalCommandTool` for a type.
-2. Define a JSON input schema and validate each value before using it.
-3. Return a `CommandSpec` with a fixed executable and explicit argument values. Never build a shell command string or pass user input through a shell.
-4. Register the adapter with `ToolRegistry` and add tests for accepted inputs, rejected inputs, and the exact generated arguments.
-
-`register_all` adds the three built-in adapters to a registry. Applications can register their own adapters separately through `ToolRegistry::register`.
+For a command wrapper, test the input schema, accepted and rejected arguments, and exact generated `program` and `args`. For an in-process adapter, test its behavior and error cases. Keep transport concerns in the host; adapters implement the core tool contract.
 
 ## Build and test
 
-The `kali-mcp-core` dependency must be available from crates.io for a standalone checkout. In this three-repository development checkout, before that dependency is published, use the local core source as a temporary Cargo patch:
+The `kali-mcp-core` dependency must be available on crates.io for a standalone checkout. When developing from this three-repository checkout before core is published, use a local Cargo patch:
 
 ```sh
-cargo test --config 'patch.crates-io.kali-mcp-core.path="~/workspace/kali-mcp-core"'
-cargo clippy --config 'patch.crates-io.kali-mcp-core.path="~/workspace/kali-mcp-core"' --all-targets --all-features -- -D warnings
-cargo package --list --allow-dirty --config 'patch.crates-io.kali-mcp-core.path="~/workspace/kali-mcp-core"'
+cargo test --config 'patch.crates-io.kali-mcp-core.path="../kali-mcp-core"'
+cargo clippy --config 'patch.crates-io.kali-mcp-core.path="../kali-mcp-core"' --all-targets --all-features -- -D warnings
+cargo package --list --allow-dirty --config 'patch.crates-io.kali-mcp-core.path="../kali-mcp-core"'
 ```
 
 Run `cargo fmt --check` and `cargo doc --open` as well. See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution and release guidance.
