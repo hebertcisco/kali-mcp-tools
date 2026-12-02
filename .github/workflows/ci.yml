@@ -9,10 +9,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: hebertcisco/kali-mcp-core
+          path: .ci-deps/kali-mcp-core
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
       - run: cargo fmt --check
-      - run: cargo clippy --all-targets --all-features -- -D warnings
-      - run: cargo test --all-features
-      - run: cargo package --list
+      - run: cargo clippy --config 'patch.crates-io.kali-mcp-core.path=".ci-deps/kali-mcp-core"' --all-targets --all-features -- -D warnings
+      - run: cargo test --config 'patch.crates-io.kali-mcp-core.path=".ci-deps/kali-mcp-core"' --all-features
+      - run: cargo package --list --config 'patch.crates-io.kali-mcp-core.path=".ci-deps/kali-mcp-core"'
