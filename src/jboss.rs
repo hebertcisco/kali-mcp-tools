@@ -88,9 +88,7 @@ fn port(args: &Value) -> Result<String, ToolError> {
         .and_then(Value::as_u64)
         .filter(|n| (1..=65535).contains(n))
         .map(|n| n.to_string())
-        .ok_or_else(|| {
-            ToolError::Validation("port must be an integer between 1 and 65535".into())
-        })
+        .ok_or_else(|| ToolError::Validation("port must be an integer between 1 and 65535".into()))
 }
 
 #[cfg(test)]
