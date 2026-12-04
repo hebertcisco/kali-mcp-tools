@@ -21,6 +21,7 @@ These are the adapters shipped by this crate, not a limit on adapters a registry
 | `amass_scan` | `domain` (host name) | `timeout` (integer from `1` to `60`, default `10`) | Runs passive enumeration as `amass enum -passive -d DOMAIN -timeout TIMEOUT`. |
 | `maltego_open` | `graph` (path to `.mtgx` file) | — | Opens a graph as `maltego -o GRAPH`. Requires a graphical display. |
 | `wireshark_open` | `capture_file` (path to `.pcap`, `.pcapng`, `.cap`, or `.erf` file) | `display_filter` (Wireshark display filter, max 512 chars), `packet_number` (integer from `1` to `1000000000`) | Opens a capture as `wireshark -r FILE [-Y FILTER] [-g PACKET]`. Requires a graphical display. |
+| `ghidra_open` | `project` (path to `.gpr` file) | `program` (program path inside the project, e.g. `/binary`) | Opens a project as `ghidra PROJECT[.gpr[:/program]]`. Requires a graphical display. |
 
 Each adapter publishes a JSON input schema. The `kali-mcp` server enforces the schema, including rejecting unknown properties. Adapters also validate basic input shape and command syntax before building a command. These checks do not grant authorization: only run security tools against systems you own or have explicit permission to assess.
 
