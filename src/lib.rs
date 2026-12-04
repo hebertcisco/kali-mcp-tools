@@ -1,3 +1,4 @@
+mod metagoofil;
 mod nmap;
 mod nuclei;
 mod sqlmap;
@@ -10,4 +11,5 @@ pub fn register_all(registry: &ToolRegistry) {
     registry.register(Arc::new(nmap::NmapTool));
     registry.register(Arc::new(sqlmap::SqlmapTool));
     registry.register(Arc::new(nuclei::NucleiTool));
+    registry.register(Arc::new(metagoofil::MetagoofilTool));
 }
