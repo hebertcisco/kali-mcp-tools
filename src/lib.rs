@@ -5,6 +5,7 @@ mod gdb;
 mod ghidra;
 mod maltego;
 mod metagoofil;
+mod mxcheck;
 mod nmap;
 mod nuclei;
 mod spiderfoot;
@@ -28,6 +29,7 @@ pub fn register_all(registry: &ToolRegistry) {
     registry.register(Arc::new(ghidra::GhidraTool));
     registry.register(Arc::new(maltego::MaltegoTool));
     registry.register(Arc::new(metagoofil::MetagoofilTool));
+    registry.register(Arc::new(mxcheck::MxcheckTool));
     registry.register(Arc::new(spiderfoot::SpiderfootTool));
     registry.register(Arc::new(tcpdump::TcpdumpTool));
     registry.register(Arc::new(wireshark::WiresharkTool));
