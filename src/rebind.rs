@@ -77,17 +77,25 @@ impl ExternalCommandTool for RebindTool {
             argv.extend(["-n".into(), interval.to_string()]);
         }
         if let Some(port) = args.get("target_port") {
-            let n = port.as_u64().filter(|n| (1..=65535).contains(n)).ok_or_else(|| {
-                ToolError::Validation("target_port must be an integer between 1 and 65535".into())
-            })?;
+            let n = port
+                .as_u64()
+                .filter(|n| (1..=65535).contains(n))
+                .ok_or_else(|| {
+                    ToolError::Validation(
+                        "target_port must be an integer between 1 and 65535".into(),
+                    )
+                })?;
             argv.extend(["-p".into(), n.to_string()]);
         }
         if let Some(port) = args.get("callback_port") {
-            let n = port.as_u64().filter(|n| (1..=65535).contains(n)).ok_or_else(|| {
-                ToolError::Validation(
-                    "callback_port must be an integer between 1 and 65535".into(),
-                )
-            })?;
+            let n = port
+                .as_u64()
+                .filter(|n| (1..=65535).contains(n))
+                .ok_or_else(|| {
+                    ToolError::Validation(
+                        "callback_port must be an integer between 1 and 65535".into(),
+                    )
+                })?;
             argv.extend(["-c".into(), n.to_string()]);
         }
         if let Some(cookie) = args.get("cookie").and_then(Value::as_str) {
@@ -165,7 +173,10 @@ fn valid_ipv4(s: &str) -> bool {
 }
 
 fn valid_path(s: &str) -> bool {
-    !s.is_empty() && s.len() <= 512 && s.starts_with('/') && !s.chars().any(|c| c.is_whitespace() || c.is_control())
+    !s.is_empty()
+        && s.len() <= 512
+        && s.starts_with('/')
+        && !s.chars().any(|c| c.is_whitespace() || c.is_control())
 }
 
 fn valid_cookie(s: &str) -> bool {
@@ -220,13 +231,22 @@ mod tests {
         assert_eq!(
             spec.args,
             [
-                "-i", "eth0", "-d", "kali.local",
-                "-r", "/admin",
-                "-t", "192.168.1.1,192.168.1.2",
-                "-n", "1000",
-                "-p", "8080",
-                "-c", "8081",
-                "-C", "session=abc"
+                "-i",
+                "eth0",
+                "-d",
+                "kali.local",
+                "-r",
+                "/admin",
+                "-t",
+                "192.168.1.1,192.168.1.2",
+                "-n",
+                "1000",
+                "-p",
+                "8080",
+                "-c",
+                "8081",
+                "-C",
+                "session=abc"
             ]
         );
     }
@@ -234,61 +254,71 @@ mod tests {
     fn omits_default_interval() {
         let tool = RebindTool;
         let spec = tool
-            .build_command(&json!({"interface": "eth0", "domain": "kali.local", "interval_ms": 2000}))
+            .build_command(
+                &json!({"interface": "eth0", "domain": "kali.local", "interval_ms": 2000}),
+            )
             .unwrap();
         assert!(!spec.args.contains(&"-n".to_string()));
     }
     #[test]
     fn rejects_bad_interfaces_domains_and_options() {
         let tool = RebindTool;
-        for interface in ["", "--help", "-eth0", ".eth0", "eth0;id", "a".repeat(33).as_str()] {
+        for interface in [
+            "",
+            "--help",
+            "-eth0",
+            ".eth0",
+            "eth0;id",
+            "a".repeat(33).as_str(),
+        ] {
             assert!(
-                tool
-                    .build_command(&json!({"interface": interface, "domain": "kali.local"}))
+                tool.build_command(&json!({"interface": interface, "domain": "kali.local"}))
                     .is_err(),
                 "interface should be rejected: {interface}"
             );
         }
-        for domain in ["", "--help", "-bad.local", "nodot", "kali.local;id", "ka li.local", ".local", "kali..local"] {
+        for domain in [
+            "",
+            "--help",
+            "-bad.local",
+            "nodot",
+            "kali.local;id",
+            "ka li.local",
+            ".local",
+            "kali..local",
+        ] {
             assert!(
-                tool
-                    .build_command(&json!({"interface": "eth0", "domain": domain}))
+                tool.build_command(&json!({"interface": "eth0", "domain": domain}))
                     .is_err(),
                 "domain should be rejected: {domain}"
             );
         }
-        assert!(tool.build_command(&json!({"domain": "kali.local"})).is_err());
+        assert!(tool
+            .build_command(&json!({"domain": "kali.local"}))
+            .is_err());
         assert!(tool.build_command(&json!({"interface": "eth0"})).is_err());
-        assert!(
-            tool
-                .build_command(&json!({"interface": "eth0", "domain": "kali.local", "targets": "999.1.1.1"}))
-                .is_err()
-        );
-        assert!(
-            tool
-                .build_command(&json!({"interface": "eth0", "domain": "kali.local", "targets": "example.com"}))
-                .is_err()
-        );
-        assert!(
-            tool
-                .build_command(&json!({"interface": "eth0", "domain": "kali.local", "target_port": 0}))
-                .is_err()
-        );
-        assert!(
-            tool
-                .build_command(&json!({"interface": "eth0", "domain": "kali.local", "interval_ms": 99}))
-                .is_err()
-        );
-        assert!(
-            tool
-                .build_command(&json!({"interface": "eth0", "domain": "kali.local", "path": "admin"}))
-                .is_err()
-        );
-        assert!(
-            tool
-                .build_command(&json!({"interface": "eth0", "domain": "kali.local", "cookie": "a b"}))
-                .is_err()
-        );
+        assert!(tool
+            .build_command(
+                &json!({"interface": "eth0", "domain": "kali.local", "targets": "999.1.1.1"})
+            )
+            .is_err());
+        assert!(tool
+            .build_command(
+                &json!({"interface": "eth0", "domain": "kali.local", "targets": "example.com"})
+            )
+            .is_err());
+        assert!(tool
+            .build_command(&json!({"interface": "eth0", "domain": "kali.local", "target_port": 0}))
+            .is_err());
+        assert!(tool
+            .build_command(&json!({"interface": "eth0", "domain": "kali.local", "interval_ms": 99}))
+            .is_err());
+        assert!(tool
+            .build_command(&json!({"interface": "eth0", "domain": "kali.local", "path": "admin"}))
+            .is_err());
+        assert!(tool
+            .build_command(&json!({"interface": "eth0", "domain": "kali.local", "cookie": "a b"}))
+            .is_err());
     }
     #[test]
     fn schema_requires_interface_and_domain() {
