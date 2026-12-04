@@ -5,6 +5,7 @@ mod nmap;
 mod nuclei;
 mod spiderfoot;
 mod sqlmap;
+mod wireshark;
 mod zenmap;
 
 use kali_mcp_core::ToolRegistry;
@@ -19,5 +20,6 @@ pub fn register_all(registry: &ToolRegistry) {
     registry.register(Arc::new(maltego::MaltegoTool));
     registry.register(Arc::new(metagoofil::MetagoofilTool));
     registry.register(Arc::new(spiderfoot::SpiderfootTool));
+    registry.register(Arc::new(wireshark::WiresharkTool));
     registry.register(Arc::new(zenmap::ZenmapTool));
 }
