@@ -4,6 +4,7 @@ mod exploitdb_papers;
 mod findomain;
 mod gdb;
 mod ghidra;
+mod gospider;
 mod maltego;
 mod metagoofil;
 mod mxcheck;
@@ -31,6 +32,7 @@ pub fn register_all(registry: &ToolRegistry) {
     registry.register(Arc::new(findomain::FindomainTool));
     registry.register(Arc::new(gdb::GdbTool));
     registry.register(Arc::new(ghidra::GhidraTool));
+    registry.register(Arc::new(gospider::GospiderTool));
     registry.register(Arc::new(maltego::MaltegoTool));
     registry.register(Arc::new(metagoofil::MetagoofilTool));
     registry.register(Arc::new(mxcheck::MxcheckTool));
