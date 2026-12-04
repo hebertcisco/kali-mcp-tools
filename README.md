@@ -1,6 +1,6 @@
 # kali-mcp-tools
 
-`kali-mcp-tools` is an optional collection of example adapters for the tool-agnostic `kali-mcp-core` interfaces. It includes Nmap, sqlmap, Nuclei, metagoofil, SpiderFoot, Zenmap, and Amass adapters, but neither the core registry nor your host application is limited to these tools.
+`kali-mcp-tools` is an optional collection of example adapters for the tool-agnostic `kali-mcp-core` interfaces. It includes Nmap, sqlmap, Nuclei, metagoofil, SpiderFoot, Zenmap, Amass, and Maltego adapters, but neither the core registry nor your host application is limited to these tools.
 
 Adapters may represent command-line programs, in-process functionality, or integrations with other services. Implement `kali_mcp_core::Tool` for any adapter; implement `ExternalCommandTool` when it should build and run a direct executable plus argument vector. Add any implementation to `ToolRegistry` with `registry.register(Arc::new(MyAdapter))`.
 
@@ -19,6 +19,7 @@ These are the adapters shipped by this crate, not a limit on adapters a registry
 | `spiderfoot_scan` | `target` (IP, domain, hostname, subnet, ASN, or email) | `use_case` (`all`, `footprint`, `investigate`, or `passive`, default `passive`), `output_format` (`tab`, `csv`, or `json`, default `json`) | Runs `spiderfoot -s TARGET -u USE_CASE -o FORMAT` for bounded OSINT collection. |
 | `zenmap_scan` | `target` (host name or IP) | `profile` (stock Zenmap profile name, default `Regular scan`) | Launches the Zenmap Nmap frontend as `zenmap -t TARGET -p PROFILE`. Requires a graphical display; use `nmap_scan` on headless hosts. |
 | `amass_scan` | `domain` (host name) | `timeout` (integer from `1` to `60`, default `10`) | Runs passive enumeration as `amass enum -passive -d DOMAIN -timeout TIMEOUT`. |
+| `maltego_open` | `graph` (path to `.mtgx` file) | — | Opens a graph as `maltego -o GRAPH`. Requires a graphical display. |
 
 Each adapter publishes a JSON input schema. The `kali-mcp` server enforces the schema, including rejecting unknown properties. Adapters also validate basic input shape and command syntax before building a command. These checks do not grant authorization: only run security tools against systems you own or have explicit permission to assess.
 
