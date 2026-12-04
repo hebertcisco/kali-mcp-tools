@@ -22,6 +22,7 @@ These are the adapters shipped by this crate, not a limit on adapters a registry
 | `maltego_open` | `graph` (path to `.mtgx` file) | — | Opens a graph as `maltego -o GRAPH`. Requires a graphical display. |
 | `wireshark_open` | `capture_file` (path to `.pcap`, `.pcapng`, `.cap`, or `.erf` file) | `display_filter` (Wireshark display filter, max 512 chars), `packet_number` (integer from `1` to `1000000000`) | Opens a capture as `wireshark -r FILE [-Y FILTER] [-g PACKET]`. Requires a graphical display. |
 | `ghidra_open` | `project` (path to `.gpr` file) | `program` (program path inside the project, e.g. `/binary`) | Opens a project as `ghidra PROJECT[.gpr[:/program]]`. Requires a graphical display. |
+| `gdb_debug` | `program` (path to local executable) | `program_args` (inferior arguments, max 32), `core_file` (core dump path), `commands` (GDB commands via `-ex`, max 20) | Runs `gdb --batch --quiet --nx --nh [-ex CMD]... --args PROGRAM [ARGS...]`, or `--core=CORE -- PROGRAM` for core analysis. |
 | `apktool_decode` | `apk_file` (path to `.apk` file) | `output_dir` (decoded output directory), `no_res`, `no_src`, `force` (booleans) | Decodes an APK as `apktool d [-f] [-o DIR] [-r] [-s] APK`. |
 | `exploitdb_papers` | — | — | Lists the local Exploit-DB papers archive as `exploitdb-papers` (top-level `docs` and `papers` directories under `/usr/share/exploitdb-papers`). |
 

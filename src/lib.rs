@@ -1,6 +1,7 @@
 mod amass;
 mod apktool;
 mod exploitdb_papers;
+mod gdb;
 mod ghidra;
 mod maltego;
 mod metagoofil;
@@ -22,6 +23,7 @@ pub fn register_all(registry: &ToolRegistry) {
     registry.register(Arc::new(amass::AmassTool));
     registry.register(Arc::new(apktool::ApktoolTool));
     registry.register(Arc::new(exploitdb_papers::ExploitdbPapersTool));
+    registry.register(Arc::new(gdb::GdbTool));
     registry.register(Arc::new(ghidra::GhidraTool));
     registry.register(Arc::new(maltego::MaltegoTool));
     registry.register(Arc::new(metagoofil::MetagoofilTool));
