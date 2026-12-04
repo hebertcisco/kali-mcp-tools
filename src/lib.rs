@@ -6,6 +6,7 @@ mod findomain;
 mod gdb;
 mod gophish;
 mod gospider;
+mod jboss;
 mod metagoofil;
 mod msf_pattern;
 mod msfconsole;
@@ -42,6 +43,8 @@ pub fn register_all(registry: &ToolRegistry) {
     registry.register(Arc::new(gdb::GdbTool));
     registry.register(Arc::new(gophish::GophishTool));
     registry.register(Arc::new(gospider::GospiderTool));
+    registry.register(Arc::new(jboss::JbossLinuxTool));
+    registry.register(Arc::new(jboss::JbossWinTool));
     registry.register(Arc::new(metagoofil::MetagoofilTool));
     registry.register(Arc::new(msf_pattern::MsfPatternTool));
     registry.register(Arc::new(msfconsole::MsfconsoleTool));
