@@ -1,3 +1,4 @@
+mod amass;
 mod metagoofil;
 mod nmap;
 mod nuclei;
@@ -13,6 +14,7 @@ pub fn register_all(registry: &ToolRegistry) {
     registry.register(Arc::new(nmap::NmapTool));
     registry.register(Arc::new(sqlmap::SqlmapTool));
     registry.register(Arc::new(nuclei::NucleiTool));
+    registry.register(Arc::new(amass::AmassTool));
     registry.register(Arc::new(metagoofil::MetagoofilTool));
     registry.register(Arc::new(spiderfoot::SpiderfootTool));
     registry.register(Arc::new(zenmap::ZenmapTool));
