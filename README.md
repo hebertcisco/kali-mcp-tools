@@ -1,6 +1,6 @@
 # kali-mcp-tools
 
-`kali-mcp-tools` is an optional collection of example adapters for the tool-agnostic `kali-mcp-core` interfaces. It includes Nmap, sqlmap, Nuclei, and metagoofil adapters, but neither the core registry nor your host application is limited to these tools.
+`kali-mcp-tools` is an optional collection of example adapters for the tool-agnostic `kali-mcp-core` interfaces. It includes Nmap, sqlmap, Nuclei, metagoofil, SpiderFoot, and Zenmap adapters, but neither the core registry nor your host application is limited to these tools.
 
 Adapters may represent command-line programs, in-process functionality, or integrations with other services. Implement `kali_mcp_core::Tool` for any adapter; implement `ExternalCommandTool` when it should build and run a direct executable plus argument vector. Add any implementation to `ToolRegistry` with `registry.register(Arc::new(MyAdapter))`.
 
@@ -16,6 +16,8 @@ These are the adapters shipped by this crate, not a limit on adapters a registry
 | `sqlmap_check` | `url` (HTTP or HTTPS URL) | — | Runs in batch/smart mode with `risk` and `level` fixed to `1`. |
 | `nuclei_scan` | `target` (host or HTTP(S) URL) | `rate_limit` (integer from `1` to `20`, default `5`) | Uses Nuclei's default templates and disables color output. |
 | `metagoofil_scan` | `domain` (host name), `file_types` (comma-separated types) | `search_max` (integer from `1` to `200`, default `100`), `download` (boolean, default `false`), `download_limit` (integer from `1` to `100`, default `25`) | Searches Google for public documents of the domain. `file_types` accepts only `pdf`, `doc`, `xls`, `ppt`, `odp`, `ods`, `docx`, `xlsx`, and `pptx`; `ALL` is rejected. Without `download`, only result URLs are listed. With `download`, up to `download_limit` files per type are written to the server process's working directory. |
+| `spiderfoot_scan` | `target` (IP, domain, hostname, subnet, ASN, or email) | `use_case` (`all`, `footprint`, `investigate`, or `passive`, default `passive`), `output_format` (`tab`, `csv`, or `json`, default `json`) | Runs `spiderfoot -s TARGET -u USE_CASE -o FORMAT` for bounded OSINT collection. |
+| `zenmap_scan` | `target` (host name or IP) | `profile` (stock Zenmap profile name, default `Regular scan`) | Launches the Zenmap Nmap frontend as `zenmap -t TARGET -p PROFILE`. Requires a graphical display; use `nmap_scan` on headless hosts. |
 
 Each adapter publishes a JSON input schema. The `kali-mcp` server enforces the schema, including rejecting unknown properties. Adapters also validate basic input shape and command syntax before building a command. These checks do not grant authorization: only run security tools against systems you own or have explicit permission to assess.
 
