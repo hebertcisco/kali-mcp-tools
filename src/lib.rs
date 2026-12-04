@@ -18,6 +18,7 @@ mod smtp_user_enum;
 mod spiderfoot;
 mod sqlmap;
 mod sqlninja;
+mod sqlsus;
 mod swaks;
 mod tcpdump;
 mod wpscan;
@@ -30,6 +31,7 @@ pub fn register_all(registry: &ToolRegistry) {
     registry.register(Arc::new(nmap::NmapTool));
     registry.register(Arc::new(sqlmap::SqlmapTool));
     registry.register(Arc::new(sqlninja::SqlninjaTool));
+    registry.register(Arc::new(sqlsus::SqlsusTool));
     registry.register(Arc::new(nuclei::NucleiTool));
     registry.register(Arc::new(amass::AmassTool));
     registry.register(Arc::new(apktool::ApktoolTool));
