@@ -14,6 +14,7 @@ mod msfvenom;
 mod mxcheck;
 mod nmap;
 mod nuclei;
+mod setoolkit;
 mod smtp_user_enum;
 mod spiderfoot;
 mod sqlmap;
@@ -46,6 +47,7 @@ pub fn register_all(registry: &ToolRegistry) {
     registry.register(Arc::new(msfvenom::MsfvenomTool));
     registry.register(Arc::new(mxcheck::MxcheckTool));
     registry.register(Arc::new(spiderfoot::SpiderfootTool));
+    registry.register(Arc::new(setoolkit::SetoolkitTool));
     registry.register(Arc::new(smtp_user_enum::SmtpUserEnumTool));
     registry.register(Arc::new(swaks::SwaksTool));
     registry.register(Arc::new(tcpdump::TcpdumpTool));
