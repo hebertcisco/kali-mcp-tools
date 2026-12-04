@@ -17,6 +17,7 @@ mod sqlmap;
 mod swaks;
 mod tcpdump;
 mod wireshark;
+mod wpscan;
 mod zenmap;
 
 use kali_mcp_core::ToolRegistry;
@@ -43,5 +44,6 @@ pub fn register_all(registry: &ToolRegistry) {
     registry.register(Arc::new(swaks::SwaksTool));
     registry.register(Arc::new(tcpdump::TcpdumpTool));
     registry.register(Arc::new(wireshark::WiresharkTool));
+    registry.register(Arc::new(wpscan::WpscanTool));
     registry.register(Arc::new(zenmap::ZenmapTool));
 }
