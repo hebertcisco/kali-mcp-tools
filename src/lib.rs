@@ -1,7 +1,9 @@
 mod metagoofil;
 mod nmap;
 mod nuclei;
+mod spiderfoot;
 mod sqlmap;
+mod zenmap;
 
 use kali_mcp_core::ToolRegistry;
 use std::sync::Arc;
@@ -12,4 +14,6 @@ pub fn register_all(registry: &ToolRegistry) {
     registry.register(Arc::new(sqlmap::SqlmapTool));
     registry.register(Arc::new(nuclei::NucleiTool));
     registry.register(Arc::new(metagoofil::MetagoofilTool));
+    registry.register(Arc::new(spiderfoot::SpiderfootTool));
+    registry.register(Arc::new(zenmap::ZenmapTool));
 }
