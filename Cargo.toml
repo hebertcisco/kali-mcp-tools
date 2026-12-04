@@ -6,7 +6,7 @@ description = "Built-in Kali tool adapters for kali-mcp"
 license = "MIT"
 repository = "https://github.com/hebertcisco/kali-mcp-tools"
 readme = "README.md"
-keywords = ["mcp", "nmap", "nuclei", "sqlmap"]
+keywords = ["mcp", "metagoofil", "nmap", "nuclei", "sqlmap"]
 categories = ["development-tools"]
 
 [dependencies]
