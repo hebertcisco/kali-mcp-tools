@@ -1,5 +1,6 @@
 mod amass;
 mod apktool;
+mod burpsuite;
 mod exploitdb_papers;
 mod findomain;
 mod gdb;
@@ -28,6 +29,7 @@ pub fn register_all(registry: &ToolRegistry) {
     registry.register(Arc::new(nuclei::NucleiTool));
     registry.register(Arc::new(amass::AmassTool));
     registry.register(Arc::new(apktool::ApktoolTool));
+    registry.register(Arc::new(burpsuite::BurpsuiteTool));
     registry.register(Arc::new(exploitdb_papers::ExploitdbPapersTool));
     registry.register(Arc::new(findomain::FindomainTool));
     registry.register(Arc::new(gdb::GdbTool));
