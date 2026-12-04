@@ -8,6 +8,7 @@ mod metagoofil;
 mod mxcheck;
 mod nmap;
 mod nuclei;
+mod smtp_user_enum;
 mod spiderfoot;
 mod sqlmap;
 mod tcpdump;
@@ -31,6 +32,7 @@ pub fn register_all(registry: &ToolRegistry) {
     registry.register(Arc::new(metagoofil::MetagoofilTool));
     registry.register(Arc::new(mxcheck::MxcheckTool));
     registry.register(Arc::new(spiderfoot::SpiderfootTool));
+    registry.register(Arc::new(smtp_user_enum::SmtpUserEnumTool));
     registry.register(Arc::new(tcpdump::TcpdumpTool));
     registry.register(Arc::new(wireshark::WiresharkTool));
     registry.register(Arc::new(zenmap::ZenmapTool));
