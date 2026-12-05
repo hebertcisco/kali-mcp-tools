@@ -11,7 +11,9 @@ impl Tool for NucleiTool {
         "Run Nuclei against an authorized HTTP(S) target using rate-limited default templates."
     }
     fn input_schema(&self) -> Value {
-        json!({"type":"object","properties":{"target":{"type":"string","description":"Authorized http(s) URL or host"},"rate_limit":{"type":"integer","minimum":1,"maximum":20}},"required":["target"],"additionalProperties":false})
+        let mut properties = json!({"target":{"type":"string","description":"Authorized http(s) URL or host"},"rate_limit":{"type":"integer","minimum":1,"maximum":20}});
+        properties.as_object_mut().unwrap().extend(crate::http_headers::schema_properties().as_object().unwrap().clone());
+        json!({"type":"object","properties":properties,"required":["target"],"additionalProperties":false})
     }
     async fn execute(&self, args: Value, ctx: &ToolContext) -> Result<ToolOutput, ToolError> {
         self.run_external(args, ctx).await
@@ -41,15 +43,11 @@ impl ExternalCommandTool for NucleiTool {
                 "rate_limit must be between 1 and 20".into(),
             ));
         }
+        let mut argv = vec!["-u".into(), target.into(), "-rl".into(), rate.to_string(), "-nc".into()];
+        crate::http_headers::append_nuclei(args, &mut argv)?;
         Ok(CommandSpec {
             program: "nuclei".into(),
-            args: vec![
-                "-u".into(),
-                target.into(),
-                "-rl".into(),
-                rate.to_string(),
-                "-nc".into(),
-            ],
+            args: argv,
             env: vec![],
         })
     }
