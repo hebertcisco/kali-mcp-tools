@@ -12,7 +12,12 @@ impl Tool for SqlmapTool {
     }
     fn input_schema(&self) -> Value {
         let mut properties = json!({"url":{"type":"string","description":"Authorized http(s) target URL, e.g. https://app.example.test/item?id=1"},"request_file":{"type":"string","description":"Path to a saved raw HTTP request file (.txt) captured from an authorized assessment, e.g. request.txt"},"data":{"type":"string","description":"POST data string sent with --data (requires url), e.g. username=test&password=test"},"parameter":{"type":"string","description":"Testable parameter(s) passed with -p, e.g. id or username"},"cookie":{"type":"string","description":"HTTP Cookie header value sent with --cookie"},"flush_session":{"type":"boolean","description":"Flush session files for the target with --flush-session"}});
-        properties.as_object_mut().unwrap().extend(crate::http_headers::schema_properties().as_object().unwrap().clone());
+        properties.as_object_mut().unwrap().extend(
+            crate::http_headers::schema_properties()
+                .as_object()
+                .unwrap()
+                .clone(),
+        );
         json!({"type":"object","properties":properties,"additionalProperties":false})
     }
     async fn execute(&self, args: Value, ctx: &ToolContext) -> Result<ToolOutput, ToolError> {
