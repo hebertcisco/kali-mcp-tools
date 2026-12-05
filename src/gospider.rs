@@ -12,7 +12,9 @@ impl Tool for GospiderTool {
         "Run a bounded Gospider web crawl against an explicitly authorized site."
     }
     fn input_schema(&self) -> Value {
-        json!({"type":"object","properties":{"site":{"type":"string","description":"Authorized http(s) URL to crawl, e.g. https://example.com"},"depth":{"type":"integer","minimum":1,"maximum":5,"description":"Maximum recursion depth, default 1"},"concurrent":{"type":"integer","minimum":1,"maximum":10,"description":"Maximum concurrent requests per domain, default 5"},"timeout":{"type":"integer","minimum":5,"maximum":60,"description":"Request timeout in seconds, default 10"},"delay":{"type":"integer","minimum":0,"maximum":5,"description":"Delay in seconds before each new request to a domain, default 0"},"other_source":{"type":"boolean","description":"Find URLs from third parties (Archive.org, CommonCrawl.org, VirusTotal.com, AlienVault.com), default false"},"include_subs":{"type":"boolean","description":"Include subdomains, default false"},"sitemap":{"type":"boolean","description":"Try to crawl sitemap.xml, default false"}},"required":["site"],"additionalProperties":false})
+        let mut properties = json!({"site":{"type":"string","description":"Authorized http(s) URL to crawl, e.g. https://example.com"},"depth":{"type":"integer","minimum":1,"maximum":5,"description":"Maximum recursion depth, default 1"},"concurrent":{"type":"integer","minimum":1,"maximum":10,"description":"Maximum concurrent requests per domain, default 5"},"timeout":{"type":"integer","minimum":5,"maximum":60,"description":"Request timeout in seconds, default 10"},"delay":{"type":"integer","minimum":0,"maximum":5,"description":"Delay in seconds before each new request to a domain, default 0"},"other_source":{"type":"boolean","description":"Find URLs from third parties (Archive.org, CommonCrawl.org, VirusTotal.com, AlienVault.com), default false"},"include_subs":{"type":"boolean","description":"Include subdomains, default false"},"sitemap":{"type":"boolean","description":"Try to crawl sitemap.xml, default false"}});
+        properties.as_object_mut().unwrap().extend(crate::http_headers::schema_properties().as_object().unwrap().clone());
+        json!({"type":"object","properties":properties,"required":["site"],"additionalProperties":false})
     }
     async fn execute(&self, args: Value, ctx: &ToolContext) -> Result<ToolOutput, ToolError> {
         self.run_external(args, ctx).await
@@ -65,6 +67,7 @@ impl ExternalCommandTool for GospiderTool {
             argv.push("--sitemap".into());
         }
         argv.push("-q".into());
+        crate::http_headers::append_gospider(args, &mut argv)?;
         Ok(CommandSpec {
             program: "gospider".into(),
             args: argv,
