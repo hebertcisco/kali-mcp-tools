@@ -20,7 +20,9 @@ impl Tool for WpscanTool {
         "Run a bounded WPScan check against an explicitly authorized WordPress URL."
     }
     fn input_schema(&self) -> Value {
-        json!({"type":"object","properties":{"url":{"type":"string","description":"Authorized http(s) URL of the WordPress site, e.g. https://example.com"},"enumerate":{"type":"string","description":"Comma-separated enumeration options, e.g. vp,vt (default: basic scan without enumeration)"},"detection_mode":{"type":"string","enum":["mixed","passive","aggressive"],"description":"Detection mode, default mixed"},"throttle":{"type":"integer","minimum":0,"maximum":5000,"description":"Milliseconds to wait between requests, default 0"},"request_timeout":{"type":"integer","minimum":5,"maximum":120,"description":"Request timeout in seconds, default 60"},"max_response_size":{"type":"integer","minimum":1,"maximum":128,"description":"Maximum HTTP response size in MiB, default 16"}},"required":["url"],"additionalProperties":false})
+        let mut properties = json!({"url":{"type":"string","description":"Authorized http(s) URL of the WordPress site, e.g. https://example.com"},"enumerate":{"type":"string","description":"Comma-separated enumeration options, e.g. vp,vt (default: basic scan without enumeration)"},"detection_mode":{"type":"string","enum":["mixed","passive","aggressive"],"description":"Detection mode, default mixed"},"throttle":{"type":"integer","minimum":0,"maximum":5000,"description":"Milliseconds to wait between requests, default 0"},"request_timeout":{"type":"integer","minimum":5,"maximum":120,"description":"Request timeout in seconds, default 60"},"max_response_size":{"type":"integer","minimum":1,"maximum":128,"description":"Maximum HTTP response size in MiB, default 16"}});
+        properties.as_object_mut().unwrap().extend(crate::http_headers::schema_properties().as_object().unwrap().clone());
+        json!({"type":"object","properties":properties,"required":["url"],"additionalProperties":false})
     }
     async fn execute(&self, args: Value, ctx: &ToolContext) -> Result<ToolOutput, ToolError> {
         self.run_external(args, ctx).await
@@ -89,6 +91,7 @@ impl ExternalCommandTool for WpscanTool {
             }
             argv.extend(["--enumerate".into(), list.into()]);
         }
+        crate::http_headers::append_wpscan(args, &mut argv)?;
         Ok(CommandSpec {
             program: "wpscan".into(),
             args: argv,
