@@ -1,6 +1,6 @@
 [package]
 name = "kali-mcp-tools"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "Built-in Kali tool adapters for kali-mcp"
 license = "MIT"
