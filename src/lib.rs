@@ -6,6 +6,7 @@ mod findomain;
 mod gdb;
 mod gophish;
 mod gospider;
+mod http_headers;
 mod hashcat;
 mod hydra;
 mod jboss;
