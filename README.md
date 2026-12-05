@@ -139,3 +139,31 @@ Run `cargo fmt --check` and `cargo doc --open` as well. See [CONTRIBUTING.md](CO
 ## License and security
 
 This project is licensed under the MIT License; see [LICENSE](LICENSE). Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
+# Per-request HTTP headers
+
+`nuclei_scan`, `gospider_crawl`, `wpscan_scan`, `sqlmap_check`, and
+`commix_check` accept optional `user_agent` and `headers` fields. For example:
+
+```json
+{
+  "target": "https://app.example.test/",
+  "user_agent": "Example-Research-Identifier",
+  "headers": {
+    "X-Bug-Bounty": "researcher-name",
+    "Origin": "https://app.example.test"
+  }
+}
+```
+
+Use the tool's normal target field (`target`, `site`, or `url`). Headers are
+validated before invoking the scanner: names must use HTTP token characters;
+values cannot contain CR, LF, or NUL; combined header data is limited to 8 KiB.
+`Host`, hop-by-hop/framing headers, `Proxy-*`, and `Content-Type` are rejected.
+`Authorization` and `Cookie` require `allow_sensitive_headers: true`. Their
+values are redacted from dry-run commands, persisted arguments, and captured
+tool output. `User-Agent` is a regular header value and is visible in dry-run.
+
+For `sqlmap_check` and `commix_check`, request-file headers remain the base
+request; explicit `user_agent` and `headers` are also supplied as command-line
+overrides. Keep authorization and scope checks in place when using these
+fields; they do not change target validation.
