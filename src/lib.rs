@@ -7,6 +7,7 @@ mod gdb;
 mod gophish;
 mod gospider;
 mod hashcat;
+mod http_headers;
 mod hydra;
 mod jboss;
 mod john;
