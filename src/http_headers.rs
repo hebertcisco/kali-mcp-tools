@@ -70,10 +70,27 @@ pub fn append_sqlmap(args: &Value, argv: &mut Vec<String>) -> Result<(), ToolErr
     if !headers.is_empty() { argv.extend(["--headers".into(), headers.into_iter().map(|(n,v)|format!("{n}: {v}")).collect::<Vec<_>>().join("\n")]); }
     Ok(())
 }
-pub fn redact(args: &Value) -> Value {
-    let mut copy = args.clone();
-    if let Some(headers) = copy.get_mut("headers").and_then(Value::as_object_mut) {
-        for (name, value) in headers.iter_mut() { if name.eq_ignore_ascii_case("authorization") || name.eq_ignore_ascii_case("cookie") { *value = Value::String("[REDACTED]".into()); } }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn validates_headers_and_rejects_smuggling_controls() {
+        assert!(validated(&json!({"headers":{"X-Example":"ok"}})).is_ok());
+        for args in [
+            json!({"headers":{"":"x"}}),
+            json!({"headers":{"Bad Name":"x"}}),
+            json!({"headers":{"X-Test":"value\r\nInjected: yes"}}),
+            json!({"headers":{"Host":"other.example"}}),
+            json!({"headers":{"Connection":"close"}}),
+            json!({"headers":{"X-Large":"x".repeat(8200)}}),
+            json!({"headers":{"Authorization":"secret"}}),
+        ] { assert!(validated(&args).is_err(), "accepted {args}"); }
     }
-    copy
+
+    #[test]
+    fn sensitive_headers_need_opt_in_and_pass_validation_when_enabled() {
+        let args = json!({"headers":{"Authorization":"secret","Cookie":"session=abc"},"allow_sensitive_headers":true});
+        assert!(validated(&args).is_ok());
+    }
 }
